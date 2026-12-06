@@ -4537,10 +4537,11 @@ const MB3=(()=>{
   const DROT={1:[0,0,Math.PI/2],6:[0,0,-Math.PI/2],2:[0,0,0],5:[Math.PI,0,0],3:[-Math.PI/2,0,0],4:[Math.PI/2,0,0]};
   function tokSlot(i,pi,n){const r=tileRect(i);const o=[[-.24,-.22],[.24,-.22],[-.24,.26],[.24,.26]][pi];const sx=Math.min(1,r.w/1.1),sz=Math.min(1,r.d/1.1);return[r.x+o[0]*sx*1.1,r.z+o[1]*sz*1.1]}
   function overview(){// 보드 전체가 들어오는 카메라
-    const cam=B.cam,EL=63*Math.PI/180;let d=18;for(;d<70;d+=.5){cam.position.set(0,Math.sin(EL)*d,Math.cos(EL)*d);cam.lookAt(0,0,.3);cam.updateProjectionMatrix();cam.updateMatrixWorld();let okk=true;for(const c of [[-6.5,0,-6.5],[6.5,0,-6.5],[-6.5,0,6.5],[6.5,0,6.5],[-6,1,-6.2],[6,1,-6.2]]){const v=new T.Vector3(c[0],c[1],c[2]).project(cam);if(Math.abs(v.x)>.985||Math.abs(v.y)>.975){okk=false;break}}if(okk)break}
+    const cam=B.cam,EL=74*Math.PI/180;let d=14;for(;d<70;d+=.25){cam.position.set(0,Math.sin(EL)*d,Math.cos(EL)*d);cam.lookAt(0,0,.3);cam.updateProjectionMatrix();cam.updateMatrixWorld();let okk=true;for(const c of [[-6.45,0,-6.45],[6.45,0,-6.45],[-6.45,0,6.45],[6.45,0,6.45]]){const v=new T.Vector3(c[0],c[1],c[2]).project(cam);if(Math.abs(v.x)>.995||Math.abs(v.y)>.97){okk=false;break}}if(okk)break}
     return{pos:new T.Vector3(0,Math.sin(EL)*d,Math.cos(EL)*d),tgt:new T.Vector3(0,0,.3)}}
   function syncBoard(S,now){// 주인/저당 바뀌면 텍스처 갱신
     const key=S.own.join(',')+'|'+S.mg.join('');if(key!==B.keyOwn){const prevO=B.keyOwn?B.keyOwn.split('|')[0].split(',').map(Number):null,prevM=B.keyOwn?B.keyOwn.split('|')[1]:null;for(let i=0;i<40;i++){if(!prevO||prevO[i]!==S.own[i]||prevM[i]!==String(S.mg[i])){const m=B.tiles[i].material[2];if(m.map)m.map.dispose();m.map=tileTex(i,S);m.needsUpdate=true}}B.keyOwn=key}
+    {const dk=B.dimP+'|'+B.keyOwn;if(dk!==B.dimKey){B.dimKey=dk;for(let i=0;i<40;i++){const on=B.dimP==null||B.dimP<0||S.own[i]===B.dimP;B.tiles[i].material[2].color.set(on?'#ffffff':'#4a4560');B.tiles[i].position.y=on&&B.dimP>=0?.12:.05}for(const i in B.flags)B.flags[i].g.visible=B.dimP==null||B.dimP<0||B.flags[i].o===B.dimP}}
     // 집
     for(let i=0;i<40;i++){const n=S.hs[i],cur=B.houses[i];if((cur?cur.n:0)===n)continue;if(cur){cur.list.forEach(h=>B.scene.remove(h))}if(!n){delete B.houses[i];continue}
       const r=tileRect(i),list=[],hotel=n===5,cnt=hotel?1:n;for(let k=0;k<cnt;k++){const h=makeHouse(hotel);const sc=hotel?.2:.17;h.scale.setScalar(sc);const t=(k-(cnt-1)/2)*.22;let x=r.x,z=r.z;if(r.side===0){x+=t;z-=r.d/2-.18}else if(r.side===2){x+=t;z+=r.d/2-.18}else if(r.side===1){z+=t;x+=r.w/2-.18}else{z+=t;x-=r.w/2-.18}
@@ -4636,6 +4637,7 @@ const MB3=(()=>{
     resize(w,h){if(!ok)return;W=w;H=h;rd.setSize(w,h,false);B.cam.aspect=w/h;B.cam.updateProjectionMatrix();B.ov=null;if(D.cam){D.cam.aspect=w/h;D.cam.updateProjectionMatrix()}else{D.cam=new T.PerspectiveCamera(34,w/h,.1,200)}},
     startMove,startDice,buildFx,focusTile,payFx,gainFx,pickTile,
     select(i){B.sel=i},
+    dim(p){B.dimP=p},
     enter(id,S,sp,now){enterDiorama(id,S,sp,now)},leave(){D.scene=null;D.id=''},
     get inDiorama(){return!!D.scene},get sky(){return D.scene?D.sky:['#141230','#3a3470']},get dioramaId(){return D.id},
     render(S,now,dt){if(!ok)return;if(D.scene)renderDiorama(S,now,dt);else renderBoard(S,now,dt)},
@@ -4809,7 +4811,7 @@ const MBSCN=(()=>{
 const MarbleG=(()=>{
   const E=MBE,SP=E.SP,PC=MB3.PCOL,MAN=['roll','post'];
   let S=null,me=0,host=false,solo=false,ui=null,cv=null,cssDone=false,lastEv=0,lastJ='',lastJAt=0,lastRJ='',peerLost=0,snapped=false,
-      sheet=null,uiKey='',uiAt=0,logLine='',dioHold=0,dioAt=0,place=-1,cardShow=null,three=false,threeFail=false,lastDraw=0,cw=0,ch=0,endShown=false,bubs=[],down=null,flash=0,destShow=null,prevCash=null,lastRx=0,lastStep=0,lastHn=-1,lastHb=-1,hbN=0,hbAt=0;
+      sheet=null,uiKey='',uiAt=0,logLine='',dioHold=0,dioAt=0,place=-1,cardShow=null,three=false,threeFail=false,lastDraw=0,cw=0,ch=0,endShown=false,bubs=[],down=null,flash=0,destShow=null,prevCash=null,eye=false,lastRx=0,lastStep=0,lastHn=-1,lastHb=-1,hbN=0,hbAt=0;
   const el=(q)=>ui.querySelector(q);
   const nm=p=>S.pl[p].nm+(p===me?'(나)':'');
   const colOf=sp=>{const s=SP[sp];return s.t==='prop'?E.GCOL[s.g]:s.t==='rr'?'#6b6359':s.t==='util'?'#8fd3f0':'#cfc8c0'};
@@ -4835,6 +4837,7 @@ const MarbleG=(()=>{
 .mb-place b{display:block;font:21px var(--f-disp);white-space:nowrap}.mb-place span{display:block;font-size:12px;color:#8a6448}
 .mb-place i{display:block;height:5px;border-radius:3px;margin:0 6px 4px}
 @keyframes mbPop{from{transform:translateX(-50%) scale(.5);opacity:0}}
+.mb-eye{position:absolute;right:8px;bottom:8px;z-index:2;border-radius:14px;border:2px solid var(--pc,#ffd47a);background:rgba(23,21,43,.85);color:#fff6e4;font:14px var(--f-disp);padding:8px 11px}.mb-eye.on{background:var(--pc,#ffd47a);color:#17152b}
 .mb-dest{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(23,21,43,.9);border:2px solid var(--pc);border-radius:16px;padding:6px 16px;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 0 16px var(--pc)}
 .mb-dest b{display:block;font:19px var(--f-disp);color:#fff6e4}.mb-dest span{font-size:12px;color:var(--lamp)}
 .mb-delta{position:fixed;z-index:9;transform:translateX(-50%);font:20px var(--f-disp);pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.5);animation:mbDelta 1.5s ease-out forwards}
@@ -4871,6 +4874,29 @@ const MarbleG=(()=>{
 .mb-land.on{background:var(--lamp);box-shadow:0 0 0 2px #b07a2e}
 .mb-ph{display:flex;align-items:center;gap:8px;border-left:6px solid var(--pc);background:#fff8ea;border-radius:10px;padding:6px 9px;margin:10px 0 5px}.mb-ph img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--pc)}.mb-ph b{font:16px var(--f-disp)}.mb-ph span{flex:1;text-align:right;font-size:12px;color:#8a6448}
 .mb-tags{display:flex;flex-wrap:wrap;gap:5px}.mb-tags button{border:0;border-left:8px solid var(--gc);background:#efe2c8;color:var(--bark);border-radius:8px;padding:6px 8px;font-size:13px}
+.mb-map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr));gap:2px;aspect-ratio:1;width:100%;max-width:440px;margin:6px auto 10px;background:#2f6e5a;border:4px solid #6e4530;border-radius:10px;padding:2px;box-sizing:border-box}
+.mb-c{position:relative;border:0;border-radius:4px;background:#fbf1de;padding:0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 4px 0 var(--gc,transparent)}
+.mb-c.nog{background:#e9dfcc}.mb-c i{font-style:normal;font-size:min(4.2vw,19px);line-height:1}
+.mb-c.own{background:var(--oc);box-shadow:inset 0 4px 0 var(--gc,transparent),inset 0 0 0 2px rgba(255,255,255,.7)}
+.mb-c.mg{opacity:.55}.mb-c.dim{filter:grayscale(1) brightness(.55);opacity:.5}
+.mb-c s{position:absolute;right:1px;bottom:0;font:10px var(--f-disp);text-decoration:none;color:#fff;background:#3f9f58;border-radius:4px;padding:0 2px}
+.mb-c u{position:absolute;left:0;right:0;bottom:0;font:9px var(--f-disp);text-decoration:none;color:#fff;text-align:center}
+.mb-c.give{outline:3px solid #e2504a;outline-offset:-1px;z-index:1}.mb-c.give u{background:#e2504a}
+.mb-c.take{outline:3px solid #3fae5a;outline-offset:-1px;z-index:1}.mb-c.take u{background:#3fae5a}
+.mb-c.cpk:not(.give):not(.take){outline:2px dashed #fff6e4;outline-offset:-2px}
+.mb-c b{position:absolute;left:1px;top:5px;display:flex;gap:1px}.mb-c b em{width:7px;height:7px;border-radius:50%;border:1px solid #fff}
+.mb-mc{grid-row:2/11;grid-column:2/11;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff6e4;font:14px var(--f-disp);padding:6px}
+.mb-mc .lg em{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 3px 0 8px;vertical-align:-1px}
+.mb-leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.mb-leg span{display:flex;align-items:center;gap:5px;font:14px var(--f-disp);border-bottom:4px solid var(--pc);padding-bottom:2px}.mb-leg img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--pc)}
+.mb-cards{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.mb-card2{position:relative;border:0;border-top:10px solid var(--gc);background:#fff8ea;border-radius:10px;padding:6px 6px 7px;text-align:center;color:var(--bark);box-shadow:0 2px 0 rgba(122,78,54,.25)}
+.mb-card2 i{display:block;font-style:normal;font-size:24px}.mb-card2 b{display:block;font:15px var(--f-disp);word-break:keep-all}.mb-card2 small{display:block;font-size:11px;color:#8a6448}
+.mb-card2 u{display:block;margin-top:4px;font:12px var(--f-disp);text-decoration:none;color:#a0703c;background:#efe2c8;border-radius:6px;padding:3px 0}
+.mb-card2.on{background:#fff1c8;box-shadow:0 0 0 3px #b07a2e}.mb-card2.on u{background:#b07a2e;color:#fff}
+.mb-sum{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.mb-sum>div{border-radius:10px;padding:6px 7px;min-height:44px}.mb-sum .out{background:#fbe0dc;border:2px solid #e2504a}.mb-sum .in{background:#dff3e2;border:2px solid #3fae5a}
+.mb-sum h5{margin:0 0 4px;font:13px var(--f-disp)}.mb-sum span{display:inline-block;font-size:12px;background:#fff;border-left:6px solid var(--gc);border-radius:5px;padding:2px 5px;margin:0 3px 3px 0}.mb-sum em{font-size:12px;color:#8a6448}
+.mb-sh h4.give{color:#c23a35}.mb-sh h4.take{color:#2f8f4a}
 .mb-sh h4{margin:10px 0 5px;font:15px var(--f-disp);color:#a0703c}
 .mb-step{display:flex;align-items:center;gap:8px;font:16px var(--f-disp)}.mb-step button{width:54px;border-radius:10px;border:0;background:#efe2c8;color:var(--bark);padding:8px 0;font-size:14px}
 .mb-who{display:flex;gap:6px;margin-bottom:6px}.mb-who button{flex:1;border-radius:12px;border:2px solid var(--pc);background:#fff8ea;color:var(--bark);padding:6px 2px;font-size:13px}.mb-who button.on{background:var(--pc);color:#fff}
@@ -4886,7 +4912,7 @@ const MarbleG=(()=>{
   /* ---------- three.js 불러오기 ---------- */
   function load3(){if(window.THREE)return true;try{const src=document.getElementById('threeSrc');if(!src)return false;const s=document.createElement('script');s.textContent=src.textContent;document.head.appendChild(s)}catch(e){}return!!window.THREE}
   function build(){css();ui=document.createElement('div');ui.id='mb';
-    ui.innerHTML='<div class="mb-top"></div><div class="mb-mid"><div class="mb-place" hidden></div><div class="mb-dest" hidden></div><div class="mb-toasts"></div><div class="mb-card" hidden></div><div class="mb-flash"></div></div><div class="mb-bot"><div class="mb-st"><span></span><em></em></div><div class="mb-log"></div><div class="mb-acts"></div></div><div class="mb-sheet" hidden></div><div class="mb-end" hidden></div>';
+    ui.innerHTML='<div class="mb-top"></div><div class="mb-mid"><div class="mb-place" hidden></div><div class="mb-dest" hidden></div><div class="mb-toasts"></div><button type="button" class="mb-eye" data-a="eye">👀 내 땅만</button><div class="mb-card" hidden></div><div class="mb-flash"></div></div><div class="mb-bot"><div class="mb-st"><span></span><em></em></div><div class="mb-log"></div><div class="mb-acts"></div></div><div class="mb-sheet" hidden></div><div class="mb-end" hidden></div>';
     if(!cv){cv=document.createElement('canvas');cv.className='mb-cv'}el('.mb-mid').insertBefore(cv,el('.mb-mid').firstChild);document.body.appendChild(ui);
     ['pointerdown','pointerup','touchstart','touchend','mousedown','click'].forEach(n=>ui.addEventListener(n,e=>e.stopPropagation()));
     ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audioInit();SFX.tap();act(b.dataset)});
@@ -4976,6 +5002,8 @@ const MarbleG=(()=>{
       case'bid':if(S.auc)send({k:'bid',amt:S.auc.bid+n});break;
       case'mine':sheet={t:'who',p:me};break;
       case'all':sheet={t:'all'};break;
+      case'eye':eye=!eye;break;
+      case'none':break;
       case'who':sheet={t:'who',p:+d.p};break;
       case'deed':sheet={t:'deed',sp,back:sheet&&(sheet.t==='who'||sheet.t==='all')?sheet:null};if(three)MB3.select(sp);break;
       case'close':closeSheet();break;
@@ -4995,6 +5023,9 @@ const MarbleG=(()=>{
   const canManage=()=>S&&S.turn===me&&MAN.includes(S.ph)&&!S.trade;
   const inDebt=()=>S&&S.ph==='debt'&&S.debt&&S.debt.p===me;
   function hsTxt(sp){const h=S.hs[sp];return(S.mg[sp]?'저당 ':'')+(h===5?'🏨':h>0?'🏠'.repeat(h):'')}
+  function setInfo(p,sp,d){const s=SP[sp];if(d){const G=s.t==='prop'?E.GROUPS[s.g]:s.t==='rr'?E.RRS:s.t==='util'?E.UTS:null;if(!G)return'';const n=G.filter(i=>S.own[i]===me).length+d,nm2=s.t==='prop'?E.GNAME[s.g]:s.t==='rr'?'역':'시설';return(d>0?'받으면 ':'주면 ')+'내 '+nm2+' '+n+'/'+G.length+(d>0&&n===G.length?' 완성!':'')}if(s.t==='prop'){const G=E.GROUPS[s.g],mine=G.filter(i=>S.own[i]===p).length;return E.GNAME[s.g]+' '+mine+'/'+G.length+(mine===G.length?' 완성!':'')}if(s.t==='rr'){const c=E.RRS.filter(i=>S.own[i]===p).length;return'역 '+c+'/4'}if(s.t==='util')return'시설 '+E.UTS.filter(i=>S.own[i]===p).length+'/2';return''}
+  function landCards(L,o){return'<div class="mb-cards">'+L.map(sp=>{const s=SP[sp],on=o.on&&o.on.includes(sp),rent=S.own[sp]>=0&&!S.mg[sp]&&s.t!=='util'?E.rentOf(S,sp,7,1):null;
+      return'<button type="button" class="mb-card2'+(on?' on':'')+'" data-a="'+o.a+'" data-sp="'+sp+'" style="--gc:'+colOf(sp)+'"><i>'+s.e+'</i><b>'+s.n+'</b><small>'+setInfo(S.own[sp]>=0?S.own[sp]:o.p,sp,o.d)+(hsTxt(sp)?' · '+hsTxt(sp):'')+'</small><small>값 '+s.price+(rent!=null?' · 통행료 '+rent:'')+'</small>'+(o.on?'<u>'+(on?(o.mark||'✓ 선택'):'누르면 선택')+'</u>':'')+'</button>'}).join('')+'</div>'}
   function landBtn(sp,a,on){const s=SP[sp];return'<button type="button" class="mb-land'+(on?' on':'')+'" data-a="'+a+'" data-sp="'+sp+'"><i style="background:'+colOf(sp)+'"></i><span>'+s.e+' '+s.n+'</span><em>'+hsTxt(sp)+'</em></button>'}
   const landsOf=p=>S.own.map((o,i)=>o===p?i:-1).filter(i=>i>=0);
   function statusTxt(now){if(!S)return['방장 폰에서 판을 까는 중…',''];const p=S.turn,mine=p===me,pl=S.pl[p],who=S.pl[p].nm,s=SP[pl.pos];let t='',left=S.until?Math.ceil((S.until-now)/1000):0,showT=false;
@@ -5037,20 +5068,38 @@ const MarbleG=(()=>{
         else h+='<p>집 짓기·저당은 내 차례에 주사위 굴리기 전이나 정리 시간에 할 수 있어요.</p>'}}
     else{const info={go:'지나가거나 도착하면 도토리 200개!',tax:'도착하면 '+A(s.amt||0)+' 내요.',chance:'황금 도토리 카드를 한 장 뽑아요.',chest:'코츄단 기금 카드를 한 장 뽑아요.',jail:'그냥 들르면 아무 일 없어요. 갇히면 더블·50개·쿠폰으로 탈출.',free:'아무 일도 없는 쉼터예요.',gojail:'테디한테 걸려서 테디 집으로 끌려가요!'};h+='<p>'+(info[s.t]||'')+'</p>'}
     return h+'<div class="row">'+B('닫기','close','act')+'</div>'}
-  function whoHTML(p){const pl=S.pl[p],L=landsOf(p);let h='<h3>'+(p===me?'내 땅':pl.nm+'의 땅')+'</h3><p>도토리 '+A(Math.floor(pl.cash))+' · 전 재산 '+A(E.worth(S,p))+(pl.jf?' · 간식 쿠폰 '+pl.jf+'장':'')+'</p>';
-    h+=L.length?L.map(sp=>landBtn(sp,'deed')).join(''):'<p>아직 땅이 없어요.</p>';
+  function whoHTML(p){const pl=S.pl[p],L=landsOf(p);let h='<h3 style="color:'+PC[p]+'">'+(p===me?'내 땅':pl.nm+'의 땅')+' '+L.length+'곳</h3><p>도토리 '+A(Math.floor(pl.cash))+' · 전 재산 '+A(E.worth(S,p))+(pl.jf?' · 간식 쿠폰 '+pl.jf+'장':'')+'</p>';
+    h+=mapHTML({only:p,center:'<b style="color:'+PC[p]+'">'+(p===me?'밝은 칸이 내 땅':'밝은 칸이 '+pl.nm+' 땅')+'</b>'});
+    h+=L.length?landCards(L,{a:'deed',p}):'<p>아직 땅이 없어요.</p>';
     return h+'<div class="row">'+(p!==me&&canManage()&&!pl.out?B('🤝 거래 제안','trade','act pri',false,' data-p="'+p+'"'):'')+B('닫기','close','act')+'</div>'}
-  function allHTML(){let h='<h3>📋 땅 현황</h3><p>누가 어떤 땅을 가졌는지 한눈에 봐요. 땅을 누르면 자세히 나와요.</p>';S.pl.forEach((pl,p)=>{const L=landsOf(p);h+='<div class="mb-ph" style="--pc:'+PC[p]+'"><img alt="" src="'+(CHARS[pl.ch].src||'')+'"><b>'+nm(p)+'</b><span>'+(pl.out?'파산':'도토리 '+Math.floor(pl.cash)+' · 전 재산 '+E.worth(S,p))+'</span></div>';h+=L.length?'<div class="mb-tags">'+L.map(sp=>'<button type="button" data-a="deed" data-sp="'+sp+'" style="--gc:'+colOf(sp)+'">'+SP[sp].e+' '+SP[sp].n+(hsTxt(sp)?' '+hsTxt(sp):'')+'</button>').join('')+'</div>':'<p>땅 없음</p>'});
+  /* ---------- 2D 지도 ---------- */
+  function cellRC(i){if(i<=10)return[10,10-i];if(i<=20)return[10-(i-10),0];if(i<=30)return[0,i-20];return[i-30,10]}
+  function mapHTML(o){o=o||{};let h='<div class="mb-map">';for(let i=0;i<40;i++){const [r,c]=cellRC(i),s=SP[i],ow=S.own[i];let cls='mb-c',st='grid-row:'+(r+1)+';grid-column:'+(c+1)+';';
+      if(s.t==='prop')st+='--gc:'+E.GCOL[s.g]+';';else cls+=' nog';if(ow>=0){cls+=' own';st+='--oc:'+PC[ow]+';'}if(S.mg[i])cls+=' mg';
+      const dim=o.only!=null&&o.only>=0&&ow!==o.only;if(dim)cls+=' dim';let badge='';
+      if(o.give&&o.give.includes(i)){cls+=' give';badge='<u>줌</u>'}else if(o.take&&o.take.includes(i)){cls+=' take';badge='<u>받음</u>'}
+      const pk=o.pick?o.pick(i):null;if(pk)cls+=' cpk';const here=S.pl.map((p,pi)=>p.pos===i&&!p.out?pi:-1).filter(x=>x>=0);
+      const hs=S.hs[i]?'<s>'+(S.hs[i]===5?'🏨':S.hs[i])+'</s>':'';
+      h+='<button type="button" class="'+cls+'" style="'+st+'" data-a="'+(pk||'deed')+'" data-sp="'+i+'"><i>'+s.e+'</i>'+hs+badge+(here.length?'<b>'+here.map(pi=>'<em style="background:'+PC[pi]+'"></em>').join('')+'</b>':'')+'</button>'}
+    h+='<div class="mb-mc">'+(o.center||'')+'</div></div>';return h}
+  function legend(){return'<div class="mb-leg">'+S.pl.map((p,i)=>'<span style="--pc:'+PC[i]+'"><img alt="" src="'+(CHARS[p.ch].src||'')+'">'+p.nm+' '+S.own.filter(x=>x===i).length+'</span>').join('')+'</div>'}
+  function allHTML(){let h='<h3>📋 땅 현황</h3><p>칸 색 = 주인. 칸을 누르면 이름·통행료가 나와요.</p>'+mapHTML({center:legend()});S.pl.forEach((pl,p)=>{const L=landsOf(p);h+='<div class="mb-ph" style="--pc:'+PC[p]+'"><img alt="" src="'+(CHARS[pl.ch].src||'')+'"><b>'+nm(p)+'</b><span>'+(pl.out?'파산':'도토리 '+Math.floor(pl.cash)+' · 전 재산 '+E.worth(S,p))+'</span></div>';h+=L.length?'<div class="mb-tags">'+L.map(sp=>'<button type="button" data-a="deed" data-sp="'+sp+'" style="--gc:'+colOf(sp)+'">'+SP[sp].e+' '+SP[sp].n+(hsTxt(sp)?' '+hsTxt(sp):'')+'</button>').join('')+'</div>':'<p>땅 없음</p>'});
     const free=S.own.map((o,i)=>o<0&&SP[i].price?i:-1).filter(i=>i>=0);h+='<div class="mb-ph" style="--pc:#cfc8c0"><b>주인 없는 땅 '+free.length+'곳</b></div><div class="mb-tags">'+free.map(sp=>'<button type="button" data-a="deed" data-sp="'+sp+'" style="--gc:'+colOf(sp)+'">'+SP[sp].e+' '+SP[sp].n+'</button>').join('')+'</div>';return h+'<div class="row">'+B('닫기','close','act')+'</div>'}
   function whoRow(sel,a){return'<div class="mb-who">'+S.pl.map((pl,i)=>i===me||pl.out?'':'<button type="button" data-a="'+a+'" data-p="'+i+'" style="--pc:'+PC[i]+'"'+(i===sel?' class="on"':'')+'><img alt="" src="'+(CHARS[pl.ch].src||'')+'">'+pl.nm+'</button>').join('')+'</div>'}
-  function tradeHTML(){const t=sheet,pl=S.pl[me];let h='<h3>🤝 거래 제안</h3><p>누구랑 할까요?</p>'+whoRow(t.to,'tto');if(t.to<0)return h+'<div class="row">'+B('닫기','close','act')+'</div>';const op=S.pl[t.to];
+  function tradeSum(gp,gc,tp,tc,me1){const L=(a,c)=>{const x=a.map(sp=>'<span style="--gc:'+colOf(sp)+'">'+SP[sp].e+' '+SP[sp].n+'</span>');if(c>0)x.push('<span style="--gc:#c4863f">🌰 '+c+'</span>');return x.length?x.join(''):'<em>없음</em>'};
+    return'<div class="mb-sum"><div class="out"><h5>📤 '+(me1?'내가 주는 것':'상대가 주는 것')+'</h5>'+L(gp,gc)+'</div><div class="in"><h5>📥 '+(me1?'내가 받는 것':'받는 것')+'</h5>'+L(tp,tc)+'</div></div>'}
+  function tradeHTML(){const t=sheet,pl=S.pl[me];let h='<h3>🤝 거래 제안</h3><p>① 누구랑 할지 고르기</p>'+whoRow(t.to,'tto');if(t.to<0)return h+'<div class="row">'+B('닫기','close','act')+'</div>';const op=S.pl[t.to];
     const mineL=landsOf(me).filter(sp=>E.tradable(S,me,sp)),opL=landsOf(t.to).filter(sp=>E.tradable(S,t.to,sp));t.gp=t.gp.filter(sp=>mineL.includes(sp));t.tp=t.tp.filter(sp=>opL.includes(sp));
-    h+='<h4>내가 줄 것</h4>'+(mineL.length?mineL.map(sp=>landBtn(sp,'tg',t.gp.includes(sp))).join(''):'<p>줄 수 있는 땅이 없어요.</p>')+'<div class="mb-step">'+B('−50','tgc','',false,' data-n="-50"')+'<span>도토리 '+A(t.gc)+'</span>'+B('+50','tgc','',false,' data-n="50"')+'</div>';
-    h+='<h4>'+op.nm+'한테 받을 것</h4>'+(opL.length?opL.map(sp=>landBtn(sp,'tt',t.tp.includes(sp))).join(''):'<p>받을 수 있는 땅이 없어요.</p>')+'<div class="mb-step">'+B('−50','ttc','',false,' data-n="-50"')+'<span>도토리 '+A(t.tc)+'</span>'+B('+50','ttc','',false,' data-n="50"')+'</div>';
+    h+=tradeSum(t.gp,t.gc,t.tp,t.tc,true);
+    h+='<p>② 지도에서 칸을 눌러도 골라져요. 빨강 = 내가 줄 땅, 초록 = 받을 땅</p>'+mapHTML({give:t.gp,take:t.tp,pick:i=>mineL.includes(i)?'tg':opL.includes(i)?'tt':null,center:'<span class="lg"><em style="background:'+PC[me]+'"></em>내 땅 <em style="background:'+PC[t.to]+'"></em>'+op.nm+' 땅</span>'});
+    h+='<h4 class="give">📤 내가 줄 땅 고르기 (내 땅 '+mineL.length+'곳)</h4>'+(mineL.length?landCards(mineL,{a:'tg',on:t.gp,p:me,mark:'📤 줄게',d:-1}):'<p>줄 수 있는 땅이 없어요.</p>')+'<div class="mb-step">'+B('−50','tgc','',false,' data-n="-50"')+'<span>내가 얹을 도토리 '+A(t.gc)+'</span>'+B('+50','tgc','',false,' data-n="50"')+'</div>';
+    h+='<h4 class="take">📥 '+op.nm+'한테 받을 땅 고르기 ('+op.nm+' 땅 '+opL.length+'곳)</h4>'+(opL.length?landCards(opL,{a:'tt',on:t.tp,p:t.to,mark:'📥 받을래',d:1}):'<p>받을 수 있는 땅이 없어요.</p>')+'<div class="mb-step">'+B('−50','ttc','',false,' data-n="-50"')+'<span>받을 도토리 '+A(t.tc)+'</span>'+B('+50','ttc','',false,' data-n="50"')+'</div>';
     if(op.k==='b')h+='<p>컴퓨터는 계산도 하지만 기분에 따라 답이 달라져요.</p>';h+='<p>건물이 있는 색의 땅은 거래할 수 없어요.</p>';
-    return h+'<div class="row">'+B('제안 보내기','tsend','act pri',!(t.gp.length||t.tp.length))+B('취소','close','act')+'</div>'}
-  function offerHTML(){const tr=S.trade,f=S.pl[tr.from];const list=(L,c)=>{const a=L.map(sp=>'<div class="mb-land"><i style="background:'+colOf(sp)+'"></i><span>'+SP[sp].e+' '+SP[sp].n+'</span><em>'+hsTxt(sp)+'</em></div>');if(c>0)a.push('<div class="mb-land"><i style="background:#c4863f"></i><span>도토리 '+A(c)+'</span></div>');return a.length?a.join(''):'<p>없음</p>'};
-    return'<h3>🤝 '+f.nm+'의 거래 제안</h3><h4>내가 받는 것</h4>'+list(tr.gp,tr.gc)+'<h4>내가 주는 것</h4>'+list(tr.tp,tr.tc)+'<div class="row">'+B('수락','tyes','act pri')+B('거절','tno','act red')+'</div>'}
+    return h+tradeSum(t.gp,t.gc,t.tp,t.tc,true)+'<div class="row">'+B('이대로 제안 보내기','tsend','act pri',!(t.gp.length||t.tp.length))+B('취소','close','act')+'</div>'}
+  function offerHTML(){const tr=S.trade,f=S.pl[tr.from];
+    return'<h3>🤝 '+f.nm+'의 거래 제안</h3>'+tradeSum(tr.tp,tr.tc,tr.gp,tr.gc,true)+mapHTML({give:tr.tp,take:tr.gp,center:'<span class="lg">빨강 = 내가 줄 땅<br>초록 = 내가 받을 땅</span>'})+
+      (tr.gp.length?'<h4 class="take">📥 내가 받는 땅</h4>'+landCards(tr.gp,{a:'none',p:me,d:1}):'')+(tr.tp.length?'<h4 class="give">📤 내가 주는 땅</h4>'+landCards(tr.tp,{a:'none',p:tr.from,d:-1}):'')+
+      '<div class="row">'+B('수락','tyes','act pri')+B('거절','tno','act red')+'</div>'}
   function sheetHTML(){if(forced())return offerHTML();if(!sheet)return'';
     if(sheet.t==='deed')return deedHTML(sheet.sp);if(sheet.t==='all')return allHTML();if(sheet.t==='who')return whoHTML(sheet.p);if(sheet.t==='trade'){if(!canManage()){sheet=null;return''}return tradeHTML()}
     if(sheet.t==='bk')return'<h3>정말 파산할까요?</h3><p>가진 땅과 도토리를 모두 넘기고 게임에서 빠져요. 되돌릴 수 없어요.</p><div class="row">'+B('파산하기','bkyes','act red')+B('아니요','close','act pri')+'</div>';
@@ -5063,6 +5112,7 @@ const MarbleG=(()=>{
     const de=el('.mb-dest');if(destShow&&now<destShow.until&&!(three&&MB3.inDiorama)){if(de.dataset.t!==destShow.t){de.dataset.t=destShow.t;de.innerHTML='<b>'+destShow.t+'</b><span>'+destShow.sub+'</span>';de.style.setProperty('--pc',PC[destShow.p]);de.hidden=false}}else if(!de.hidden){de.hidden=true;de.dataset.t=''}
     // 카드
     const ce=el('.mb-card');if(cardShow&&now<cardShow.until&&S){if(ce.hidden){const cd=(cardShow.d==='chance'?E.CHANCE:E.CHEST)[cardShow.i];ce.className='mb-card'+(cardShow.d==='chest'?' chest':'');ce.innerHTML='<em>'+(cardShow.d==='chance'?'✨ 황금 도토리 카드':'🧺 코츄단 기금')+'</em><b>'+(cd?cd.t:'')+'</b><small>'+S.pl[cardShow.p].nm+'가 뽑음</small>';ce.hidden=false}}else if(!ce.hidden)ce.hidden=true;
+    if(S&&three){const ey=el('.mb-eye');ey.style.setProperty('--pc',PC[me]);ey.classList.toggle('on',eye);ey.textContent=eye?'👀 전체 보기':'👀 내 땅만';ey.hidden=MB3.inDiorama;MB3.dim(eye?me:(sheet&&sheet.t==='who'?sheet.p:-1))}
     const fl=el('.mb-flash');fl.style.opacity=flash&&now-flash<350?String(.35*(1-(now-flash)/350)):'0';
     if(now-uiAt<120)return;uiAt=now;
     const key=!S?'none':JSON.stringify([S.ph,S.turn,S.pl.map(p=>[Math.floor(p.cash),p.jail,p.jf,p.lap,p.out,p.mood]),S.own.join(''),S.hs.join(''),S.mg.join(''),S.buy,S.auc,S.debt,S.trade,S.dbl,S.noRe,S.laps,S.lastRound,sheet,host,me]);if(key===uiKey)return;uiKey=key;
@@ -5074,7 +5124,7 @@ const MarbleG=(()=>{
   /* ---------- 모듈 ---------- */
   return{id:'marble',name:'코츄 마블',btn:'굴리기',stat:null,sendIv:180,
     rules:['형·누나 + 컴퓨터 사랑이·망덩이, 넷이서 하는 코츄 세계 부루마불이에요.','주사위를 굴려 도착한 땅을 사고, 같은 색을 다 모으면 집과 호텔을 지어요.','정한 바퀴 수를 누가 먼저 채우면 그 바퀴까지만 하고, 전 재산이 제일 많은 쪽이 우승!','보드의 땅을 누르면 값과 통행료를 볼 수 있어요.'],
-    init(o){destShow=null;prevCash=null;lastRx=lastStep=performance.now();lastHn=lastHb=-1;hbAt=0;solo=!!o.bot;host=solo||o.me===0;me=host?0:1;S=null;lastEv=0;lastJ='';lastRJ='';lastJAt=0;peerLost=0;snapped=false;sheet=null;uiKey='';logLine='';place=-1;cardShow=null;endShown=false;flash=0;
+    init(o){eye=false;destShow=null;prevCash=null;lastRx=lastStep=performance.now();lastHn=lastHb=-1;hbAt=0;solo=!!o.bot;host=solo||o.me===0;me=host?0:1;S=null;lastEv=0;lastJ='';lastRJ='';lastJAt=0;peerLost=0;snapped=false;sheet=null;uiKey='';logLine='';place=-1;cardShow=null;endShown=false;flash=0;
       if(ui)ui.remove();build();
       if(host){const used=new Set([0,1]),fix=c=>{if(used.has(c))c=[2,3,4,6,5].find(x=>!used.has(x));used.add(c);return c};const c0=fix(o.myC),c1=fix(o.oppC);
         S=E.newGame([{k:'h',nm:CHARS[c0].name,ch:c0},solo?{k:'b',nm:CHARS[c1].name,ch:c1,bt:E.mkBot('x',.5,[])}:{k:'h',nm:CHARS[c1].name,ch:c1},{k:'b',nm:'사랑이',ch:0,bt:E.mkBot('sarang',.7,[39,31])},{k:'b',nm:'망덩이',ch:1,bt:E.mkBot('mang',.3,[37])}],0)}},
